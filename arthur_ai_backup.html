@@ -1,0 +1,333 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#080d18">  
+<title>ARTHUR AI — Your Intelligent AI Companion</title>  
+<style>  
+:root{--bg:#080d18;--panel:#0e1626;--panel2:#121e32;--line:#1e2b42;--text:#edf4ff;--muted:#91a2bb;--blue:#3987f5;--cyan:#35d7f2}  
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}  
+button,textarea{font:inherit}button{cursor:pointer}  
+.app{display:flex;min-height:100vh}  
+.sidebar{width:270px;background:#0a1220;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px}  
+.brand{display:flex;align-items:center;gap:11px;padding:4px 7px 15px}  
+.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#f5fbff,#4b9aff 65%,#1554b8);color:#071326;font-size:25px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 24px #2679f555}  
+.brand-name{font-weight:800;letter-spacing:1.2px;font-size:17px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.1px}  
+.new-chat{border:1px solid #315b94;background:#102544;color:#eaf4ff;border-radius:12px;padding:12px;text-align:left;display:flex;gap:10px;align-items:center;font-weight:650}  
+.new-chat:hover{background:#16345d}.side-label{color:#71839d;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;padding:0 9px}  
+.history-empty{font-size:13px;color:#7587a1;padding:8px 9px}  
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 8px 2px;color:var(--muted);font-size:12px}  
+.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}  
+.topbar{height:67px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0a111eaa}  
+.top-title{font-weight:650}.model-pill{font-size:12px;color:#b8d5ff;border:1px solid #284a78;background:#10213a;padding:6px 10px;border-radius:20px}  
+.content{width:min(850px,100%);margin:0 auto;flex:1;display:flex;flex-direction:column;padding:34px 24px 20px}  
+.welcome{margin:auto auto 26px;text-align:center;max-width:650px}  
+.hero-mark{width:68px;height:68px;border-radius:22px;margin:0 auto 20px;background:linear-gradient(145deg,#eef8ff,#4c9bff 62%,#124caa);color:#071326;font-size:43px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 45px #2589ff3d}  
+h1{font-size:clamp(29px,5vw,42px);line-height:1.12;margin:0 0 12px;letter-spacing:-1.2px}  
+.gradient{background:linear-gradient(90deg,#f5f9ff,#60a5fa,#40d9ef);-webkit-background-clip:text;background-clip:text;color:transparent}  
+.welcome p{color:var(--muted);margin:0;font-size:15px}  
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:27px;text-align:left}  
+.suggestion{background:#0e192a;border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:#dce8f8;text-align:left;transition:.15s}  
+.suggestion:hover{border-color:#376cae;background:#12223a}.suggestion strong{display:block;font-size:13px;margin-bottom:3px}.suggestion span{font-size:12px;color:var(--muted)}  
+.chat-area{display:flex;flex-direction:column;gap:18px;margin-bottom:18px}  
+.message{display:flex;gap:12px;align-items:flex-start}.avatar{width:31px;height:31px;flex:0 0 31px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:#16345b;color:#8fc4ff}  
+.bubble{background:#101b2c;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 15px;max-width:calc(100% - 45px);white-space:pre-wrap;overflow-wrap:anywhere}  
+.user-message{justify-content:flex-end}.user-message .bubble{background:#16345b;border-color:#28568d;border-radius:14px 4px 14px 14px}  
+.composer-wrap{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18%);padding-top:10px}  
+.composer{border:1px solid #2b3c56;background:#101a2a;border-radius:18px;padding:12px 13px 10px;box-shadow:0 12px 45px #0005}  
+textarea{width:100%;resize:none;min-height:48px;max-height:150px;background:transparent;border:0;outline:0;color:var(--text);padding:4px 3px}  
+textarea::placeholder{color:#788ba5}.composer-bottom{display:flex;align-items:center;justify-content:space-between}  
+.hint{font-size:11px;color:#72839b}.send{border:0;border-radius:11px;width:38px;height:38px;background:linear-gradient(135deg,var(--blue),#1b64c5);color:white;font-size:18px;font-weight:700;box-shadow:0 4px 15px #2878e944}  
+.send:disabled{opacity:.45;cursor:not-allowed}  
+.disclaimer{text-align:center;color:#62748e;font-size:10px;margin:10px 0 0}  
+.mobile-brand{display:none}  
+@media(max-width:700px){.sidebar{display:none}.topbar{height:58px;padding:0 16px}.content{padding:28px 16px 14px}.welcome{margin:auto auto 22px}.suggestions{grid-template-columns:1fr}.hint{max-width:80%;font-size:10px}.mobile-brand{display:flex;align-items:center;gap:8px;font-weight:800}.mobile-brand .logo{width:30px;height:30px;border-radius:10px;font-size:19px}}  
+  .composer-wrap{
+    margin-top:auto;
+  }</style>  
+</head>  
+<body>  
+<div class="app">  
+  <aside class="sidebar">  
+    <div class="brand"><div class="logo">A</div><div><div class="brand-name">ARTHUR AI</div><div class="brand-sub">YOUR INTELLIGENT AI COMPANION</div></div></div>  
+    <button class="new-chat" id="newChat"><span>＋</span> New chat</button>  
+    <div class="side-label">Recent conversations</div>  
+    <div class="history-empty" id="historyEmpty">Your conversations will appear here.</div>  
+    <div class="sidebar-bottom">Founded by <strong style="color:#c8d8ef">Deepak Govil</strong><br>Early preview · Version 0.1</div>  
+  </aside>  
+  <main class="main">  
+    <header class="topbar">  
+      <div class="mobile-brand"><div class="logo">A</div> ARTHUR AI</div>  
+      <div class="top-title">New conversation</div>  
+      <div class="model-pill">AI assistant · Preview</div>  
+    </header>  
+    <section class="content">  
+      <div class="welcome" id="welcome">  
+        <div class="hero-mark">A</div>  
+        <h1>What can I help you <span class="gradient">with today?</span></h1>  
+        <p>Ask a question, explore an idea, or get help with something you're working on.</p>  
+        <div class="suggestions">  
+          <button class="suggestion" data-prompt="Explain a difficult topic in simple words"><strong>✦ Learn something</strong><span>Explain a difficult topic simply</span></button>  
+          <button class="suggestion" data-prompt="Help me write a clear and professional message"><strong>✎ Write something</strong><span>Draft, rewrite, or improve text</span></button>  
+          <button class="suggestion" data-prompt="Help me understand and fix a programming error"><strong>⌘ Explore coding</strong><span>Understand code and errors</span></button>  
+          <button class="suggestion" data-prompt="Help me plan a project step by step"><strong>◇ Plan a project</strong><span>Turn an idea into clear steps</span></button>  
+        </div>  
+      </div>  
+      <div class="chat-area" id="chatArea" aria-live="polite"></div>  
+      <div class="composer-wrap">  
+        <form class="composer" id="chatForm">  
+          <textarea id="prompt" placeholder="Message ARTHUR AI..." rows="2" aria-label="Message ARTHUR AI"></textarea>  
+          <div class="composer-bottom"><span class="hint">Enter to send · Shift + Enter for a new line</span><button class="send" id="sendBtn" type="submit" aria-label="Send message">↑</button></div>  
+        </form>  
+        <div class="disclaimer">ARTHUR AI is an early preview. AI replies will work after backend and model API integration.</div>  
+      </div>  
+    </section>  
+  </main>  
+</div>  
+<script>  
+  
+const form = document.getElementById('chatForm');
+const input = document.getElementById('prompt');
+const area = document.getElementById('chatArea');
+const welcome = document.getElementById('welcome');
+const sendBtn = document.getElementById('sendBtn');
+const historyEmpty = document.getElementById('historyEmpty');
+
+const STORAGE_KEY = 'arthur_ai_chat_history_v1';
+let chats = [];
+
+try {
+    chats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+} catch (error) {
+    chats = [];
+}
+
+let currentChatId = null;
+
+function saveChats() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(chats.slice(0, 30))
+        );
+    } catch (error) {
+        console.error('Chat history could not be saved:', error);
+    }
+}
+
+function renderHistory() {
+    historyEmpty.innerHTML = '';
+    historyEmpty.style.display = 'flex';
+    historyEmpty.style.flexDirection = 'column';
+    historyEmpty.style.gap = '8px';
+    historyEmpty.style.marginTop = '10px';
+
+    if (chats.length === 0) {
+        historyEmpty.textContent =
+            'Your conversations will appear here.';
+        return;
+    }
+
+    chats.forEach(chat => {
+        const button = document.createElement('button');
+
+        button.textContent = chat.title || 'New conversation';
+        button.style.cssText = `
+            width:100%;
+            padding:10px;
+            text-align:left;
+            background:#101b2c;
+            color:#dce8f8;
+            border:1px solid ${chat.id === currentChatId ? '#3987f5' : '#26364f'};
+            border-radius:10px;
+            font-size:13px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+        `;
+
+        button.addEventListener('click', () => openChat(chat.id));
+        historyEmpty.appendChild(button);
+    });
+}
+
+function createChat() {
+    const chat = {
+        id: Date.now().toString(),
+        title: 'New conversation',
+        messages: [],
+        updatedAt: Date.now()
+    };
+
+    chats.unshift(chat);
+    currentChatId = chat.id;
+    return chat;
+}
+
+function saveMessage(role, text) {
+    if (!currentChatId) {
+        createChat();
+    }
+
+    const chat = chats.find(c => c.id === currentChatId);
+    if (!chat) return;
+
+    chat.messages.push({ role, text });
+    chat.updatedAt = Date.now();
+
+    const firstUserMessage = chat.messages.find(
+        message => message.role === 'user'
+    );
+
+    if (firstUserMessage) {
+        chat.title = firstUserMessage.text.slice(0, 32);
+    }
+
+    chats.sort((a, b) => b.updatedAt - a.updatedAt);
+    chats = chats.slice(0, 30);
+
+    saveChats();
+    renderHistory();
+}
+
+function addMessage(text, who) {
+    const row = document.createElement('div');
+
+    row.className = 'message ' +
+        (who === 'user' ? 'user-message' : '');
+
+    if (who !== 'user') {
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.textContent = 'A';
+        row.appendChild(avatar);
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+
+    row.appendChild(bubble);
+    area.appendChild(row);
+
+    row.scrollIntoView({
+        behavior: 'smooth',
+        block: 'end'
+    });
+
+    return bubble;
+}
+
+function openChat(id) {
+    const chat = chats.find(c => c.id === id);
+    if (!chat) return;
+
+    currentChatId = id;
+    area.innerHTML = '';
+    welcome.style.display = 'none';
+
+    chat.messages.forEach(message => {
+        addMessage(
+            message.text,
+            message.role === 'user' ? 'user' : 'assistant'
+        );
+    });
+
+    renderHistory();
+    input.focus();
+}
+
+async function sendMessage(text) {
+    const value = (text || input.value).trim();
+
+    if (!value || sendBtn.disabled) return;
+
+    welcome.style.display = 'none';
+
+    addMessage(value, 'user');
+    saveMessage('user', value);
+
+    input.value = '';
+    sendBtn.disabled = true;
+
+    const thinking = addMessage(
+        'Arthur is thinking...',
+        'assistant'
+    );
+
+    try {
+        const response = await fetch(
+            'http://127.0.0.1:8000/api/chat',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: value
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || 'Something went wrong'
+            );
+        }
+
+        thinking.textContent = data.reply;
+        saveMessage('assistant', data.reply);
+
+    } catch (error) {
+        const errorMessage =
+            'Sorry! Connection error: ' + error.message;
+
+        thinking.textContent = errorMessage;
+        saveMessage('assistant', errorMessage);
+
+    } finally {
+        sendBtn.disabled = false;
+        input.focus();
+    }
+}
+
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    sendMessage();
+});
+
+input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+document.querySelectorAll('.suggestion').forEach(button => {
+    button.addEventListener('click', function() {
+        input.value = this.dataset.prompt;
+        input.focus();
+    });
+});
+
+document.getElementById('newChat').addEventListener(
+    'click',
+    function() {
+        currentChatId = null;
+        area.innerHTML = '';
+        welcome.style.display = '';
+        input.value = '';
+        renderHistory();
+        input.focus();
+    }
+);
+
+renderHistory();
+
+
+</script>
+
+</body>  
+</html>
